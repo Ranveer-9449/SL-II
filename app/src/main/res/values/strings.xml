@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">ClassPulse</string>
+    <string name="welcome_back">Welcome Back</string>
+    <string name="sign_in_to_continue">Sign in to continue</string>
+    <string name="student">Student</string>
+    <string name="teacher">Teacher</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="dont_have_account">Don\'t have an account? Sign Up</string>
+    <string name="tagline">Smart Attendance Management</string>
+    <string name="hello_student">Hello, Prashant 👋</string>
+    <string name="hello_teacher">Hello, Prof. Prashant 👋</string>
+    <string name="overall_attendance">Overall Attendance</string>
+    <string name="subjects">Subjects</string>
+    <string name="view_all">View All</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="subject_details">Subject Details</string>
+    <string name="leave_request">Leave Request</string>
+    <string name="holiday_calendar">Holiday Calendar</string>
+    <string name="subject_attendance">Subject Attendance</string>
+    <string name="request_leave">Request for Leave</string>
+    <string name="submit_request">Submit Request</string>
+    <string name="select_date">Select Date</string>
+    <string name="leave_type">Leave Type</string>
+    <string name="reason_for_leave">Reason for Leave</string>
+    <string name="profile">Profile</string>
+    <string name="your_classes">Your Classes</string>
+    <string name="mark_all_present">Mark All Present</string>
+    <string name="submit_attendance">Submit Attendance</string>
+    <string name="attendance_submitted">Attendance Submitted Successfully!</string>
+    <string name="leave_submitted">Leave Request Submitted Successfully!</string>
+    <string name="logout">Logout</string>
+</resources>
