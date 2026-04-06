@@ -19,6 +19,9 @@ public class StudentProfileFragment extends Fragment {
         View btnLogout = view.findViewById(R.id.btn_logout);
         if (btnLogout != null) {
             btnLogout.setOnClickListener(v -> {
+                com.example.markly.data.SessionManager sessionManager = new com.example.markly.data.SessionManager(requireContext());
+                sessionManager.logoutUser();
+                
                 Intent intent = new Intent(getActivity(), LoginActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
