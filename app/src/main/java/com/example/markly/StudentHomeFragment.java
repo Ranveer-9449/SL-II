@@ -18,6 +18,33 @@ public class StudentHomeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_student_home, container, false);
 
+        com.example.markly.data.SessionManager session = new com.example.markly.data.SessionManager(requireContext());
+        com.example.markly.data.DatabaseHelper db = new com.example.markly.data.DatabaseHelper(requireContext());
+
+        android.widget.TextView tvGreeting = view.findViewById(R.id.greeting_text);
+        if (tvGreeting != null) {
+            String firstName = session.getName().split(" ")[0];
+            tvGreeting.setText("Hello, " + firstName + " \uD83D\uDC4B");
+        }
+
+        // Fetch Attendance stats
+        int totalHeld = db.getStudentTotalClassesHeld(session.getEmail());
+        int totalPresent = db.getStudentTotalClassesAttended(session.getEmail());
+        int totalAbsent = totalHeld - totalPresent;
+        int percentage = totalHeld == 0 ? 0 : (int) (((double) totalPresent / totalHeld) * 100);
+
+        android.widget.TextView tvProgressPercent = view.findViewById(R.id.tv_progress_percent);
+        android.widget.TextView tvPresentDays = view.findViewById(R.id.tv_present_days);
+        android.widget.TextView tvAbsentDays = view.findViewById(R.id.tv_absent_days);
+        android.widget.TextView tvTotalDays = view.findViewById(R.id.tv_total_days);
+        com.google.android.material.progressindicator.CircularProgressIndicator progress = view.findViewById(R.id.progress_overall);
+
+        if (tvProgressPercent != null) tvProgressPercent.setText(percentage + "%");
+        if (progress != null) progress.setProgress(percentage);
+        if (tvPresentDays != null) tvPresentDays.setText(totalPresent + " classes");
+        if (tvAbsentDays != null) tvAbsentDays.setText(totalAbsent + " classes");
+        if (tvTotalDays != null) tvTotalDays.setText(totalHeld + " classes");
+
         // Quick Action: Subject Details
         View cardSubjectDetails = view.findViewById(R.id.card_subject_details);
         if (cardSubjectDetails != null) {

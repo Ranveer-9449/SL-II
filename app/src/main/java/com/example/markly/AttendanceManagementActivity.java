@@ -28,6 +28,7 @@ public class AttendanceManagementActivity extends AppCompatActivity {
     private StudentAttendanceAdapter adapter;
     private TextView tvTotalCount, tvPresentCount, tvAbsentCount;
     private TextInputEditText etDate;
+    private RecyclerView rvStudents;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,8 +60,9 @@ public class AttendanceManagementActivity extends AppCompatActivity {
         tvAbsentCount = findViewById(R.id.tv_absent_students);
 
         // Setup student list
-        RecyclerView rvStudents = findViewById(R.id.rv_students);
-        List<Student> students = DataProvider.getStudentsForClass(subjectName != null ? subjectName : "");
+        rvStudents = findViewById(R.id.rv_students);
+        com.example.markly.data.DatabaseHelper db = new com.example.markly.data.DatabaseHelper(this);
+        List<Student> students = db.getAllStudents();
 
         adapter = new StudentAttendanceAdapter(students);
         adapter.setOnAttendanceChangedListener((presentCount, absentCount, unmarkedCount) -> {
@@ -94,11 +96,11 @@ public class AttendanceManagementActivity extends AppCompatActivity {
                     new AlertDialog.Builder(this)
                             .setTitle("Unmarked Students")
                             .setMessage(adapter.getUnmarkedCount() + " student(s) have not been marked. Continue anyway?")
-                            .setPositiveButton("Submit", (d, w) -> showSubmitConfirmation())
+                            .setPositiveButton("Submit", (d, w) -> showSubmitConfirmation(subjectName, students, db))
                             .setNegativeButton("Cancel", null)
                             .show();
                 } else {
-                    showSubmitConfirmation();
+                    showSubmitConfirmation(subjectName, students, db);
                 }
             });
         }
@@ -121,13 +123,22 @@ public class AttendanceManagementActivity extends AppCompatActivity {
         datePicker.show(getSupportFragmentManager(), "DATE_PICKER");
     }
 
-    private void showSubmitConfirmation() {
+    private void showSubmitConfirmation(String subjectName, List<Student> students, com.example.markly.data.DatabaseHelper db) {
         new AlertDialog.Builder(this)
                 .setTitle("Submit Attendance")
                 .setMessage("Are you sure you want to submit the attendance?\n\n" +
                         "✅ Present: " + adapter.getPresentCount() + "\n" +
                         "❌ Absent: " + adapter.getAbsentCount())
                 .setPositiveButton("Confirm", (dialog, which) -> {
+                    String date = etDate.getText().toString();
+                    java.util.Map<Integer, Integer> stateMap = adapter.getAttendanceState();
+                    for(int i = 0; i < students.size(); i++){
+                        int state = stateMap.getOrDefault(i, StudentAttendanceAdapter.STATE_UNMARKED);
+                        if (state != StudentAttendanceAdapter.STATE_UNMARKED) {
+                            boolean isPresent = (state == StudentAttendanceAdapter.STATE_PRESENT);
+                            db.submitAttendance(subjectName, date, students.get(i).getEmail(), isPresent);
+                        }
+                    }
                     Toast.makeText(this, "✅ Attendance Submitted Successfully!", Toast.LENGTH_LONG).show();
                     finish();
                 })

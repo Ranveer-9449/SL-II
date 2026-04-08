@@ -39,19 +39,20 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            boolean[] isTeacherOut = new boolean[1];
-            boolean success = dbHelper.loginOrCreateUser(email, password, isTeacherOut);
+            String[] res = dbHelper.loginUser(email, password);
 
-            if (success) {
-                boolean isTeacher = isTeacherOut[0];
-                sessionManager.createLoginSession(email, isTeacher);
+            if (res != null) {
+                boolean isTeacher = "1".equals(res[0]);
+                String name = res[1];
+                String roll = res[2];
+                sessionManager.createLoginSession(email, isTeacher, name, roll);
                 
                 Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                 intent.putExtra("IS_TEACHER", isTeacher);
                 startActivity(intent);
                 finish();
             } else {
-                Toast.makeText(LoginActivity.this, "Invalid credentials", Toast.LENGTH_SHORT).show();
+                Toast.makeText(LoginActivity.this, "Invalid credentials or unauthorized user", Toast.LENGTH_LONG).show();
             }
         });
     }

@@ -29,13 +29,20 @@ public class StudentCalendarFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_student_calendar, container, false);
 
-        // Define some holidays
+        // Define 12 Major Indian Holidays (2026 Dates)
         holidays.add("26-01-2026");  // Republic Day
-        holidays.add("14-03-2026");  // Holi
-        holidays.add("03-04-2026");  // Good Friday
+        holidays.add("15-02-2026");  // Maha Shivaratri
+        holidays.add("03-03-2026");  // Holi
+        holidays.add("20-03-2026");  // Eid ul-Fitr
+        holidays.add("28-03-2026");  // Ram Navami
         holidays.add("14-04-2026");  // Ambedkar Jayanti
         holidays.add("15-08-2026");  // Independence Day
+        holidays.add("28-08-2026");  // Raksha Bandhan
+        holidays.add("04-09-2026");  // Janmashtami
         holidays.add("02-10-2026");  // Gandhi Jayanti
+        holidays.add("18-10-2026");  // Dussehra
+        holidays.add("08-11-2026");  // Diwali
+        holidays.add("25-12-2026");  // Christmas (adding it just in case, typical for colleges)
 
         CalendarView calendarView = view.findViewById(R.id.calendar_view);
         if (calendarView != null) {

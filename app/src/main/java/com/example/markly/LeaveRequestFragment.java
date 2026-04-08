@@ -94,20 +94,28 @@ public class LeaveRequestFragment extends Fragment {
             return;
         }
 
-        // Show success
-        Snackbar.make(rootView, "✅ Leave Request Submitted Successfully!", Snackbar.LENGTH_LONG)
-                .setBackgroundTint(getResources().getColor(R.color.secondary, null))
-                .show();
+        com.example.markly.data.DatabaseHelper db = new com.example.markly.data.DatabaseHelper(requireContext());
+        com.example.markly.data.SessionManager session = new com.example.markly.data.SessionManager(requireContext());
+        boolean success = db.submitLeaveRequest(session.getEmail(), date, reason, leaveType);
 
-        // Clear fields
-        if (etDate != null) etDate.setText("");
-        if (etReason != null) etReason.setText("");
+        if (success) {
+            // Show success
+            Snackbar.make(rootView, "✅ Leave Request Submitted Successfully!", Snackbar.LENGTH_LONG)
+                    .setBackgroundTint(getResources().getColor(R.color.secondary, null))
+                    .show();
 
-        // Return to previous screen after a delay
-        rootView.postDelayed(() -> {
-            if (getParentFragmentManager().getBackStackEntryCount() > 0) {
-                getParentFragmentManager().popBackStack();
-            }
-        }, 1500);
+            // Clear fields
+            if (etDate != null) etDate.setText("");
+            if (etReason != null) etReason.setText("");
+
+            // Return to previous screen after a delay
+            rootView.postDelayed(() -> {
+                if (getParentFragmentManager().getBackStackEntryCount() > 0) {
+                    getParentFragmentManager().popBackStack();
+                }
+            }, 1500);
+        } else {
+            Toast.makeText(getContext(), "Failed to submit request", Toast.LENGTH_SHORT).show();
+        }
     }
 }

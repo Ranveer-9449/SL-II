@@ -43,8 +43,8 @@ public class MainActivity extends AppCompatActivity {
                 fragment = new StudentProfileFragment();
             } else if (id == R.id.nav_teacher_profile) {
                 fragment = new TeacherProfileFragment();
-            } else if (id == R.id.nav_reports) {
-                fragment = new StudentSubjectsFragment(); // Reports shows subject stats
+            } else if (id == R.id.nav_notifications) {
+                fragment = new TeacherNotificationsFragment();
             }
 
             if (fragment != null) {
