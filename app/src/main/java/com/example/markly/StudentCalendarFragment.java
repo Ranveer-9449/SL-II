@@ -44,30 +44,45 @@ public class StudentCalendarFragment extends Fragment {
         holidays.add("08-11-2026");  // Diwali
         holidays.add("25-12-2026");  // Christmas (adding it just in case, typical for colleges)
 
-        CalendarView calendarView = view.findViewById(R.id.calendar_view);
+        com.applandeo.materialcalendarview.CalendarView calendarView = view.findViewById(R.id.calendar_view);
         if (calendarView != null) {
-            calendarView.setOnDateChangeListener((cv, year, month, dayOfMonth) -> {
-                Calendar cal = Calendar.getInstance();
-                cal.set(year, month, dayOfMonth);
-                String dateStr = dateFormat.format(cal.getTime());
-
-                String message;
-                if (holidays.contains(dateStr)) {
-                    message = dateStr + "\n\n🔴 Holiday";
-                } else {
-                    int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
-                    if (dayOfWeek == Calendar.SUNDAY) {
-                        message = dateStr + "\n\n⚪ Sunday - No Classes";
-                    } else {
-                        message = dateStr + "\n\n🟢 Working Day";
+            java.util.List<com.applandeo.materialcalendarview.EventDay> events = new java.util.ArrayList<>();
+            for (String splitHoliday : holidays) {
+                try {
+                    java.util.Date d = dateFormat.parse(splitHoliday);
+                    if (d != null) {
+                        Calendar c = Calendar.getInstance();
+                        c.setTime(d);
+                        events.add(new com.applandeo.materialcalendarview.EventDay(c, R.drawable.dot_red));
                     }
-                }
+                } catch (Exception e) {}
+            }
+            calendarView.setEvents(events);
 
-                new AlertDialog.Builder(requireContext())
-                    .setTitle("Date Details")
-                    .setMessage(message)
-                    .setPositiveButton("OK", null)
-                    .show();
+            calendarView.setOnDayClickListener(new com.applandeo.materialcalendarview.listeners.OnDayClickListener() {
+                @Override
+                public void onDayClick(com.applandeo.materialcalendarview.EventDay eventDay) {
+                    Calendar cal = eventDay.getCalendar();
+                    String dateStr = dateFormat.format(cal.getTime());
+
+                    String message;
+                    if (holidays.contains(dateStr)) {
+                        message = dateStr + "\n\n🔴 Holiday";
+                    } else {
+                        int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
+                        if (dayOfWeek == Calendar.SUNDAY) {
+                            message = dateStr + "\n\n⚪ Sunday - No Classes";
+                        } else {
+                            message = dateStr + "\n\n🟢 Working Day";
+                        }
+                    }
+
+                    new AlertDialog.Builder(requireContext())
+                        .setTitle("Date Details")
+                        .setMessage(message)
+                        .setPositiveButton("OK", null)
+                        .show();
+                }
             });
         }
 

@@ -75,7 +75,7 @@ public class AttendanceManagementActivity extends AppCompatActivity {
         }
 
         // Initial counter update
-        updateCounters(students.size(), 0, 0);
+        updateCounters(students.size(), 0, students.size());
 
         // Mark All Present
         MaterialButton btnMarkAll = findViewById(R.id.btn_mark_all_present);
@@ -133,11 +133,9 @@ public class AttendanceManagementActivity extends AppCompatActivity {
                     String date = etDate.getText().toString();
                     java.util.Map<Integer, Integer> stateMap = adapter.getAttendanceState();
                     for(int i = 0; i < students.size(); i++){
-                        int state = stateMap.getOrDefault(i, StudentAttendanceAdapter.STATE_UNMARKED);
-                        if (state != StudentAttendanceAdapter.STATE_UNMARKED) {
-                            boolean isPresent = (state == StudentAttendanceAdapter.STATE_PRESENT);
-                            db.submitAttendance(subjectName, date, students.get(i).getEmail(), isPresent);
-                        }
+                        int state = stateMap.getOrDefault(i, StudentAttendanceAdapter.STATE_ABSENT);
+                        boolean isPresent = (state == StudentAttendanceAdapter.STATE_PRESENT);
+                        db.submitAttendance(subjectName, date, students.get(i).getEmail(), isPresent);
                     }
                     Toast.makeText(this, "✅ Attendance Submitted Successfully!", Toast.LENGTH_LONG).show();
                     finish();

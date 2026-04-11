@@ -36,7 +36,7 @@ public class StudentAttendanceAdapter extends RecyclerView.Adapter<StudentAttend
         this.students = students;
         this.attendanceState = new HashMap<>();
         for (int i = 0; i < students.size(); i++) {
-            attendanceState.put(i, STATE_UNMARKED);
+            attendanceState.put(i, STATE_ABSENT);
         }
     }
 

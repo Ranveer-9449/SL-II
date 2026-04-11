@@ -115,11 +115,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp">
 
-                <CalendarView
+                <com.applandeo.materialcalendarview.CalendarView
                     android:id="@+id/calendar_view"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:theme="@style/Theme.Markly" />
+                    app:type="classic"
+                    app:eventsEnabled="true"/>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Legend -->

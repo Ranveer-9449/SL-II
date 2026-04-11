@@ -174,6 +174,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.rawQuery(query, null);
     }
 
+    public boolean updateLeaveStatus(int id, String status) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(COLUMN_LV_STATUS, status);
+        int rows = db.update(TABLE_LEAVES, cv, COLUMN_LV_ID + "=?", new String[]{String.valueOf(id)});
+        return rows > 0;
+    }
+
+    public Cursor getStudentLeaveRequests(String email) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.query(TABLE_LEAVES, null, COLUMN_LV_EMAIL + "=?", new String[]{email}, null, null, COLUMN_LV_ID + " DESC");
+    }
+
     // --- ATTENDANCE METHODS --- //
     public List<Student> getAllStudents() {
         List<Student> students = new ArrayList<>();

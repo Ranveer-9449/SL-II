@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,26 +22,39 @@ import java.util.List;
 
 public class TeacherNotificationsFragment extends Fragment {
 
+    private RecyclerView rvLeaves;
+    private View emptyView;
+    private LeaveRequestAdapter adapter;
+    private List<LeaveRequest> requests;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_teacher_notifications, container, false);
 
-        RecyclerView rvLeaves = view.findViewById(R.id.rv_leaves);
-        View emptyView = view.findViewById(R.id.tv_empty);
+        rvLeaves = view.findViewById(R.id.rv_leaves);
+        emptyView = view.findViewById(R.id.tv_empty);
+        requests = new ArrayList<>();
         
+        loadLeaves();
+
+        return view;
+    }
+
+    private void loadLeaves() {
         DatabaseHelper db = new DatabaseHelper(requireContext());
         Cursor cursor = db.getAllLeaveRequests();
+        requests.clear();
         
-        List<LeaveRequest> requests = new ArrayList<>();
         if (cursor != null && cursor.moveToFirst()) {
             do {
-                // columns: l.id, u.name, l.date, l.reason, l.leave_type, l.status
+                int id = cursor.getInt(0);
                 String name = cursor.getString(1);
                 String date = cursor.getString(2);
                 String reason = cursor.getString(3);
                 String type = cursor.getString(4);
-                requests.add(new LeaveRequest(name, date, type, reason));
+                String status = cursor.getString(5);
+                requests.add(new LeaveRequest(id, name, date, type, reason, status));
             } while (cursor.moveToNext());
             cursor.close();
         }
@@ -51,11 +65,31 @@ public class TeacherNotificationsFragment extends Fragment {
         } else {
             emptyView.setVisibility(View.GONE);
             rvLeaves.setVisibility(View.VISIBLE);
-            LeaveRequestAdapter adapter = new LeaveRequestAdapter(requests);
-            rvLeaves.setLayoutManager(new LinearLayoutManager(getContext()));
-            rvLeaves.setAdapter(adapter);
-        }
+            
+            if (adapter == null) {
+                adapter = new LeaveRequestAdapter(requests, true);
+                adapter.setOnLeaveActionListener(new LeaveRequestAdapter.OnLeaveActionListener() {
+                    @Override
+                    public void onAccept(LeaveRequest request) {
+                        if (db.updateLeaveStatus(request.getId(), "Approved")) {
+                            Toast.makeText(getContext(), "Approved", Toast.LENGTH_SHORT).show();
+                            loadLeaves();
+                        }
+                    }
 
-        return view;
+                    @Override
+                    public void onReject(LeaveRequest request) {
+                        if (db.updateLeaveStatus(request.getId(), "Rejected")) {
+                            Toast.makeText(getContext(), "Rejected", Toast.LENGTH_SHORT).show();
+                            loadLeaves();
+                        }
+                    }
+                });
+                rvLeaves.setLayoutManager(new LinearLayoutManager(getContext()));
+                rvLeaves.setAdapter(adapter);
+            } else {
+                adapter.notifyDataSetChanged();
+            }
+        }
     }
 }

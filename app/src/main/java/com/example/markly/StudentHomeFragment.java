@@ -73,6 +73,28 @@ public class StudentHomeFragment extends Fragment {
             tvViewAll.setOnClickListener(v -> navigateToTab(R.id.nav_subjects));
         }
 
+        // My Leave Requests
+        androidx.recyclerview.widget.RecyclerView rvLeaves = view.findViewById(R.id.rv_student_leaves);
+        if (rvLeaves != null) {
+            android.database.Cursor cursor = db.getStudentLeaveRequests(session.getEmail());
+            java.util.List<com.example.markly.models.LeaveRequest> requests = new java.util.ArrayList<>();
+            if (cursor != null && cursor.moveToFirst()) {
+                do {
+                    int id = cursor.getInt(0);
+                    String date = cursor.getString(2);
+                    String reason = cursor.getString(3);
+                    String type = cursor.getString(4);
+                    String status = cursor.getString(5);
+                    requests.add(new com.example.markly.models.LeaveRequest(id, session.getName(), date, type, reason, status));
+                } while (cursor.moveToNext());
+                cursor.close();
+            }
+            com.example.markly.adapters.LeaveRequestAdapter leaveAdapter = new com.example.markly.adapters.LeaveRequestAdapter(requests, false);
+            rvLeaves.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(getContext()));
+            rvLeaves.setAdapter(leaveAdapter);
+            rvLeaves.setNestedScrollingEnabled(false);
+        }
+
         return view;
     }
 
